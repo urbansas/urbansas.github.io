@@ -76,3 +76,22 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
 .aviso-cookies button { flex: 1; font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--cobre-hondo); color: #fff; cursor: pointer; }
 @media (min-width: 760px) { .aviso-cookies { right: auto; left: 24px; bottom: 24px; max-width: 440px; } }
 .cambiar-cookies { background: none; border: 0; padding: 0 0 0 10px; font: inherit; color: var(--arena); text-decoration: underline; cursor: pointer; }
+
+/* Karmela, parqueaderos y cuartos útiles (1-dic-2026): planta de cada sótano con las celdas en verde o gris. Los mismos
+   colores del plano interactivo (/karmela/plano/). Las medidas del SVG están en metros: font-size y stroke-width también. */
+.sotanos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; align-items: start; }
+.sotanos figure { margin: 0; }
+.sotanos svg { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--linea); border-radius: 12px; }
+.sotanos figcaption { font-size: 13px; color: var(--suave); margin-top: 6px; }
+.sotanos figcaption strong { color: var(--texto); }
+.sotanos polygon { stroke: #fff; stroke-width: .1; }
+.sotanos .si polygon { fill: #23824d; fill-opacity: .88; }
+.sotanos a.si:hover polygon, .sotanos a.si:focus polygon { fill: #1a663c; fill-opacity: 1; }
+.sotanos .no polygon { fill: #8b939c; fill-opacity: .4; }
+.sotanos text { font-family: inherit; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.sotanos .si text { fill: #fff; }
+.sotanos .no text { fill: #4a5058; }
+.leyenda-disp { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--suave); }
+.leyenda-disp i { display: inline-block; width: 12px; height: 12px; border-radius: 6px; margin-right: 6px; vertical-align: -1px; }
+.leyenda-disp i.si { background: #23824d; }
+.leyenda-disp i.no { background: #8b939c; }
