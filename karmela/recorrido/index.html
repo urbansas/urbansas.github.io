@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karmela · Recorrido Tipo 04</title>
+<style>
+/* VOICE: sala de ventas tranquila; el apartamento habla, la interfaz susurra.
+   IDEA: el recorrido con el que un asesor le muestra a uno el apartamento, cuarto por cuarto, con el plano en la mano.
+   PICTURE: el apartamento en 3D a pantalla completa; el plano de bolsillo arriba a la derecha.
+   COLOUR and TYPE: azul noche y cobre de Karmela sobre crema de plano; Montserrat de Urban.
+   LAYOUT: lienzo completo; marca y cartel arriba, plano arriba a la derecha, mandos abajo; final con plano, tabla y WhatsApp. */
+:root{color-scheme:light;--azul:#13233f;--cobre:#c48a5c;--crema:#f3efe6;--tinta:#13233f;--velo:rgba(19,35,63,.84)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--azul);color:var(--tinta);font:16px/1.5 Montserrat,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+canvas#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#lienzo:active{cursor:grabbing}
+button,input{font:inherit}
+.chip{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));background:var(--velo);color:#fff;border-radius:12px;padding:8px 14px;line-height:1.25;pointer-events:none}
+.chip b{display:block;font-size:15px;font-weight:700;letter-spacing:.01em}
+.chip span{font-size:13px;color:#e8d3c2}
+#cartel{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 62px);left:max(12px,env(safe-area-inset-left));max-width:min(360px,calc(100vw - 150px));background:var(--crema);border-radius:14px;padding:12px 16px 13px;box-shadow:0 10px 30px rgba(0,0,0,.28);transition:opacity .45s,transform .45s;pointer-events:none}
+#cartel.oculto{opacity:0;transform:translateY(-8px)}
+#cartel h2{margin:0;font-size:22px;line-height:1.1;font-weight:700}
+#cartel .area{margin:2px 0 0;font-size:17px;font-weight:700;color:#a46a3e}
+#cartel .nota{margin:4px 0 0;font-size:14px;line-height:1.35}
+#mapa{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:clamp(104px,17vw,170px);background:var(--crema);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#mapa svg{display:block;width:100%;height:auto}
+#mapa .esp{fill:#fbf9f4;cursor:pointer}#mapa .esp:hover,#mapa .esp.aqui{fill:#ecd9c6}
+#mapa small{display:block;text-align:center;font-size:11px;color:#5b6474;line-height:1.2;margin-top:2px}
+#barra{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(760px,calc(100vw - 24px));display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--velo);color:#fff;border-radius:16px;padding:10px 12px}
+#barra .btns{display:flex;gap:8px;flex-wrap:wrap}
+.b{min-height:44px;padding:0 16px;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.b.p{background:var(--cobre);border-color:var(--cobre);color:#1b1208}
+.b:focus-visible,input:focus-visible,#mapa .esp:focus-visible{outline:3px solid #f0c9a6;outline-offset:2px}
+.hora{flex:1 1 220px;display:flex;align-items:center;gap:10px}
+.hora label{font-size:13px;color:#e8d3c2;white-space:nowrap}
+.hora output{font-weight:700;font-size:15px;min-width:86px;text-align:right;white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--cobre);height:44px;background:transparent}
+#ayuda{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 78px);background:rgba(19,35,63,.66);color:#fff;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+#palanca{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px);width:132px;height:132px;border-radius:50%;background:rgba(19,35,63,.38);border:2px solid rgba(255,255,255,.55);touch-action:none;display:none}
+#palanca i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(243,239,230,.92);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.tactil #palanca{display:block}
+.pantalla{position:fixed;inset:0;overflow:auto;background:var(--crema);z-index:5;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.pantalla[hidden]{display:none!important}
+#portada{display:grid;place-items:center;text-align:center}
+#portada .caja{max-width:520px}
+#portada img{width:min(300px,70vw);height:auto}
+#portada h1{font-size:clamp(30px,6vw,44px);line-height:1.08;margin:18px 0 8px;text-wrap:balance}
+#portada p{margin:0 0 18px;color:#3b4658}
+.carga{height:8px;border-radius:99px;background:#e0d6c6;overflow:hidden;margin:6px auto 8px;max-width:340px}
+.carga i{display:block;height:100%;width:0;background:var(--cobre);transition:width .2s}
+#estado{font-size:14px;color:#5b6474;min-height:21px}
+#portada .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#portada .b{color:var(--azul);border-color:#c9bba6}#portada .b.p{color:#1b1208}
+#portada .b:disabled{opacity:.45;cursor:default}
+.mandos{font-size:13px;color:#5b6474;margin-top:16px}
+#final{padding-top:max(28px,env(safe-area-inset-top))}
+#final .cuerpo{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+#final h2{font-size:clamp(28px,4.4vw,40px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+#final .lead{margin:0 0 18px;color:#3b4658;max-width:60ch}
+#plano svg{width:100%;height:auto;max-height:72vh;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:9px 4px;border-bottom:1px solid #d9cdbb;text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.suma td{font-weight:700;border-bottom:2px solid var(--azul)}
+.nota-p{font-size:13px;color:#5b6474;margin:10px 0 0}
+.cta{margin-top:22px;background:var(--azul);color:#fff;border-radius:16px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center}
+.cta h3{margin:0 0 6px;font-size:21px;line-height:1.15}
+.cta p{margin:0 0 12px;font-size:14px;color:#e8d3c2}
+.cta a.b{display:inline-flex;align-items:center;text-decoration:none}
+.cta .tel{display:block;margin-top:8px;font-size:14px;color:#fff}
+.cta figure{margin:0;text-align:center}.cta figcaption{font-size:11px;color:#e8d3c2;margin-bottom:4px}
+.cta img{width:100%;height:auto}
+.volver{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.volver .b{color:var(--azul);border-color:#c9bba6}
+.legal{font-size:12px;color:#6b7380;margin-top:14px}
+@media(max-width:700px){#final .cuerpo{grid-template-columns:minmax(0,1fr)}.cta{grid-template-columns:minmax(0,1fr) 110px}
+ #barra{gap:8px;padding:8px}.hora{flex-basis:100%}.b{padding:0 13px;font-size:14px}#ayuda{display:none}#cartel h2{font-size:19px}#cartel .area{font-size:15px}#cartel .nota{font-size:13px}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Apartamento Tipo 04 de Karmela en 3D"></canvas>
+
+<div class="chip"><b>Karmela · Tipo 04</b><span>204 · 304 · 404 · 75 m²</span></div>
+<div id="cartel" class="oculto" role="status" aria-live="polite"><h2></h2><p class="area"></p><p class="nota"></p></div>
+<div id="mapa" aria-label="Plano del apartamento: toque un espacio para ir"><small>Toque para ir</small></div>
+<div id="ayuda"></div>
+<div id="palanca" aria-hidden="true"><i></i></div>
+
+<div id="barra">
+  <div class="btns" id="mandos"></div>
+  <div class="hora"><label for="hora">Hora del día</label><input id="hora" type="range" min="6" max="21" step="0.25" value="10"><output id="horaTxt">10:00 a. m.</output></div>
+</div>
+
+<section id="portada" class="pantalla">
+  <div class="caja">
+    <img src="logo-karmela.svg" alt="Edificio Karmela" width="300" height="79">
+    <h1>Camine el apartamento Tipo 04</h1>
+    <p>204 · 304 · 404 · 75 m² · tres alcobas y dos baños. Santa Rosa de Osos.</p>
+    <div class="carga"><i id="barraCarga"></i></div>
+    <div id="estado">Preparando…</div>
+    <div class="btns">
+      <button class="b p" id="irGuiado" disabled>Recorrido guiado</button>
+      <button class="b" id="irLibre" disabled>Caminar por mi cuenta</button>
+    </div>
+    <p class="mandos" id="mandosTxt"></p>
+  </div>
+</section>
+
+<section id="final" class="pantalla" hidden>
+  <div class="cuerpo">
+    <div id="plano"></div>
+    <div>
+      <h2>El recorrido, contra el plano</h2>
+      <p class="lead">Cada espacio del recorrido está construido con las medidas del plano arquitectónico de Karmela. Estas son las áreas de cada uno.</p>
+      <table><thead><tr><th>Espacio</th><th class="n">Área</th></tr></thead><tbody id="tabla"></tbody></table>
+      <p class="nota-p">El área construida de 75 m² incluye los muros; la suma de los espacios es el área libre, sin muros.</p>
+      <div class="cta">
+        <div>
+          <h3>El Tipo 04 son el 204, el 304 y el 404</h3>
+          <p>Pregunte cuál está disponible y agende su visita a la sala de ventas.</p>
+          <a class="b p" id="wa" href="https://wa.me/573203769226?text=Hola%2C%20vi%20el%20recorrido%20del%20apartamento%20Tipo%2004%20de%20Karmela%20y%20quiero%20informaci%C3%B3n." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          <span class="tel">WhatsApp 320 376 9226</span>
+        </div>
+        <figure><figcaption>Comercializa</figcaption><img src="urban-logo-redes.svg" alt="Urban SAS · urbansas.com.co · Instagram @urbansasinmobiliaria · Facebook Urban SAS" width="150" height="191"></figure>
+      </div>
+      <div class="volver"><button class="b" id="volverCaminar">Volver a caminar</button><button class="b" id="repetir">Repetir el recorrido</button></div>
+      <p class="legal">Imágenes ilustrativas. Muebles y decoración de referencia. Las ventanas dan a patios interiores de iluminación.</p>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="recorrido.js"></script>
+</body>
+</html>
